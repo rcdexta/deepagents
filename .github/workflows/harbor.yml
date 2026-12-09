@@ -117,6 +117,7 @@ on:
         options:
           - docker
           - langsmith
+          # Amber follows once harbor-framework/harbor#4678 ships EnvironmentType.AMBER to PyPI.
       agent_impl:
         description: "Harness: a Deep Agents graph run through Harbor's LangGraph agent (dcode, bare, tau3), or Harbor's built-in codex, claude-code, or pi."
         required: true

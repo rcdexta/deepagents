@@ -5,6 +5,7 @@ from unittest.mock import MagicMock
 
 from amber_sdk import (
     AmberApiError,
+    AmberConfigError,
     AmberTimeoutError,
     CopyResult,
     ExecResult,
@@ -19,11 +20,19 @@ _TIMEOUT_EXIT_CODE = 124
 
 def _backend(
     result: ExecResult | None = None,
+    *,
+    ttl_seconds: int | None = None,
 ) -> tuple[AmberSandbox, MagicMock]:
     sandbox = MagicMock(spec=Sandbox)
     sandbox.id = "box_aaaaaaaaaaaaaaaa"
     sandbox.exec.return_value = result or ExecResult(exit_code=0)
-    return AmberSandbox(sandbox=cast("Sandbox", sandbox)), sandbox
+    return (
+        AmberSandbox(
+            sandbox=cast("Sandbox", sandbox),
+            ttl_seconds=ttl_seconds,
+        ),
+        sandbox,
+    )
 
 
 def _api_error(message: str, *, status: int = 422) -> AmberApiError:
@@ -76,6 +85,24 @@ def test_upload_validates_paths_and_creates_parent() -> None:
     sandbox.upload_bytes.assert_called_once_with("/work/data.bin", b"data")
 
 
+def test_nul_paths_are_invalid_before_sdk_calls() -> None:
+    backend, sandbox = _backend()
+    upload = backend.upload_files([("/bad\x00path", b"data")])[0]
+    download = backend.download_files(["/bad\x00path"])[0]
+    assert upload.error == "invalid_path"
+    assert download.error == "invalid_path"
+    sandbox.exec.assert_not_called()
+    sandbox.upload_bytes.assert_not_called()
+    sandbox.download_bytes.assert_not_called()
+
+
+def test_sdk_config_error_maps_to_invalid_path() -> None:
+    backend, sandbox = _backend()
+    sandbox.download_bytes.side_effect = AmberConfigError("invalid remote path")
+    response = backend.download_files(["/valid-looking"])[0]
+    assert response.error == "invalid_path"
+
+
 def test_upload_maps_permission_error() -> None:
     backend, sandbox = _backend()
     sandbox.upload_bytes.side_effect = _api_error("Permission denied")
@@ -115,3 +142,12 @@ def test_unknown_file_exception_is_redacted() -> None:
     sandbox.download_bytes.side_effect = RuntimeError("10.0.0.8 pin deadbeef")
     response = backend.download_files(["/secret"])[0]
     assert response.error == "Amber file operation failed"
+
+
+def test_close_stops_lease_heartbeat() -> None:
+    backend, sandbox = _backend(ttl_seconds=600)
+    heartbeat = sandbox.lease_heartbeat.return_value
+    heartbeat.__enter__.assert_called_once_with()
+    backend.close()
+    heartbeat.__exit__.assert_called_once_with(None, None, None)
+    sandbox.close.assert_called_once_with()

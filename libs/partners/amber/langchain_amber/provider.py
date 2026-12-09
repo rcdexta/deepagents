@@ -4,16 +4,21 @@ from __future__ import annotations
 
 import logging
 import os
+import secrets
 from typing import TYPE_CHECKING
 
-from amber_sdk import AmberApiError, AmberClient
+from amber_sdk import AmberApiError, AmberClient, AmberTimeoutError
 
 from langchain_amber.sandbox import AmberSandbox
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
+    from amber_sdk import Sandbox
+
 logger = logging.getLogger(__name__)
+
+_SERVER_ERROR_STATUS = 500
 
 
 def _default_resolve_env(name: str) -> str | None:
@@ -64,16 +69,69 @@ class AmberProvider:
         """
         resolver = resolve_env_var or _default_resolve_env
         resolved_key = api_key if api_key is not None else resolver("AMBER_API_KEY")
-        self._client = AmberClient(api_key=resolved_key)
+        self._client = AmberClient(
+            api_key=resolved_key,
+            site_url=resolver("AMBER_SITE_URL"),
+            site_address=resolver("AMBER_SITE_ADDRESS"),
+            site_pin=resolver("AMBER_SITE_PIN"),
+            pass_pubkeys=resolver("AMBER_PASS_PUBKEYS"),
+        )
+        self._sandboxes: set[AmberSandbox] = set()
 
-    def _attach(self, sandbox_id: str) -> AmberSandbox:
+    def _wrap(
+        self,
+        sandbox: Sandbox,
+        ttl_seconds: int | None,
+        *,
+        delete_on_error: bool,
+    ) -> AmberSandbox:
+        try:
+            backend = AmberSandbox(sandbox=sandbox, ttl_seconds=ttl_seconds)
+        except Exception:
+            if delete_on_error:
+                self._delete_after_init_failure(sandbox.id)
+            raise
+        self._sandboxes.add(backend)
+        return backend
+
+    def _delete_after_init_failure(self, sandbox_id: str) -> None:
+        try:
+            self._client.delete(sandbox_id)
+        except Exception:  # noqa: BLE001
+            logger.warning(
+                "Could not delete Amber sandbox after backend initialization failed"
+            )
+
+    def _attach(self, sandbox_id: str, ttl_seconds: int | None) -> AmberSandbox:
         try:
             sandbox = self._client.get(sandbox_id)
         except AmberApiError as error:
             if error.status not in {404, 410}:
                 raise
             raise KeyError(sandbox_id) from error
-        return AmberSandbox(sandbox=sandbox)
+        return self._wrap(sandbox, ttl_seconds, delete_on_error=False)
+
+    def _sweep_failed_create(self, name: str) -> None:
+        try:
+            sandboxes = self._client.list(name=name)
+        except Exception:  # noqa: BLE001
+            logger.warning("Could not list an ambiguous Amber create")
+            return
+        for sandbox in sandboxes:
+            try:
+                self._client.delete(sandbox.id)
+            except Exception:  # noqa: BLE001
+                logger.warning("Could not delete an ambiguously created Amber sandbox")
+
+    def _close_backends(self, sandbox_id: str | None = None) -> None:
+        for backend in tuple(self._sandboxes):
+            if sandbox_id is not None and backend.id != sandbox_id:
+                continue
+            self._sandboxes.discard(backend)
+            try:
+                backend.close()
+            except Exception:  # noqa: BLE001
+                logger.warning("Could not close an Amber sandbox backend")
 
     def get_or_create(  # noqa: PLR0913
         self,
@@ -111,15 +169,26 @@ class AmberProvider:
             msg = f"Received unsupported arguments: {list(kwargs)}"
             raise TypeError(msg)
         if sandbox_id is not None:
-            return self._attach(sandbox_id)
-        sandbox = self._client.create(
-            size,
-            template=template,
-            network=_network_for_sdk(network, allow_hosts),
-            ready_timeout_ms=timeout * 1000,
-            ttl_seconds=ttl_seconds,
-        )
-        return AmberSandbox(sandbox=sandbox)
+            return self._attach(sandbox_id, ttl_seconds)
+        create_id = f"deepagents-{secrets.token_hex(8)}"
+        try:
+            sandbox = self._client.create(
+                size,
+                name=create_id,
+                template=template,
+                network=_network_for_sdk(network, allow_hosts),
+                ready_timeout_ms=timeout * 1000,
+                ttl_seconds=ttl_seconds,
+                idempotency_key=create_id,
+            )
+        except (AmberApiError, AmberTimeoutError) as error:
+            if (
+                isinstance(error, AmberTimeoutError)
+                or error.status >= _SERVER_ERROR_STATUS
+            ):
+                self._sweep_failed_create(create_id)
+            raise
+        return self._wrap(sandbox, ttl_seconds, delete_on_error=True)
 
     def delete(self, *, sandbox_id: str) -> None:
         """Delete an Amber sandbox.
@@ -127,8 +196,10 @@ class AmberProvider:
         Args:
             sandbox_id: Sandbox ID to delete.
         """
+        self._close_backends(sandbox_id)
         self._client.delete(sandbox_id)
 
     def close(self) -> None:
         """Close the Amber client's network resources."""
+        self._close_backends()
         self._client.close()
