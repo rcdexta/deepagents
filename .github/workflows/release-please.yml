@@ -54,6 +54,7 @@ jobs:
       acp-release: ${{ steps.check-releases.outputs.acp-release }}
       code-release: ${{ steps.check-releases.outputs.code-release }}
       talon-release: ${{ steps.check-releases.outputs.talon-release }}
+      amber-release: ${{ steps.check-releases.outputs.amber-release }}
       daytona-release: ${{ steps.check-releases.outputs.daytona-release }}
       modal-release: ${{ steps.check-releases.outputs.modal-release }}
       runloop-release: ${{ steps.check-releases.outputs.runloop-release }}
@@ -174,6 +175,14 @@ jobs:
             echo "Deep Agents Talon release detected: $COMMIT_MSG"
           else
             echo "talon-release=false" >> "$GITHUB_OUTPUT"
+          fi
+
+          if echo "$CHANGED" | grep -q "^libs/partners/amber/CHANGELOG.md$" && echo "$COMMIT_MSG" | grep -qE "^release\(langchain-amber\):"; then
+            echo "amber-release=true" >> "$GITHUB_OUTPUT"
+            ANY_PACKAGE=true
+            echo "Amber release detected: $COMMIT_MSG"
+          else
+            echo "amber-release=false" >> "$GITHUB_OUTPUT"
           fi
 
           if echo "$CHANGED" | grep -q "^libs/partners/daytona/CHANGELOG.md$" && echo "$COMMIT_MSG" | grep -qE "^release\(langchain-daytona\):"; then
@@ -904,6 +913,7 @@ jobs:
       needs.detect-release-commit.outputs.acp-release == 'true' ||
       needs.detect-release-commit.outputs.code-release == 'true' ||
       needs.detect-release-commit.outputs.talon-release == 'true' ||
+      needs.detect-release-commit.outputs.amber-release == 'true' ||
       needs.detect-release-commit.outputs.daytona-release == 'true' ||
       needs.detect-release-commit.outputs.modal-release == 'true' ||
       needs.detect-release-commit.outputs.runloop-release == 'true' ||
@@ -926,6 +936,7 @@ jobs:
       ACP_RELEASE: ${{ needs.detect-release-commit.outputs.acp-release }}
       CODE_RELEASE: ${{ needs.detect-release-commit.outputs.code-release }}
       TALON_RELEASE: ${{ needs.detect-release-commit.outputs.talon-release }}
+      AMBER_RELEASE: ${{ needs.detect-release-commit.outputs.amber-release }}
       DAYTONA_RELEASE: ${{ needs.detect-release-commit.outputs.daytona-release }}
       MODAL_RELEASE: ${{ needs.detect-release-commit.outputs.modal-release }}
       RUNLOOP_RELEASE: ${{ needs.detect-release-commit.outputs.runloop-release }}
@@ -1172,6 +1183,7 @@ jobs:
           ACP_RELEASE="${ACP_RELEASE:-false}";         assert_bool ACP_RELEASE     "$ACP_RELEASE"
           CODE_RELEASE="${CODE_RELEASE:-false}";       assert_bool CODE_RELEASE    "$CODE_RELEASE"
           TALON_RELEASE="${TALON_RELEASE:-false}";     assert_bool TALON_RELEASE   "$TALON_RELEASE"
+          AMBER_RELEASE="${AMBER_RELEASE:-false}";     assert_bool AMBER_RELEASE   "$AMBER_RELEASE"
           DAYTONA_RELEASE="${DAYTONA_RELEASE:-false}"; assert_bool DAYTONA_RELEASE "$DAYTONA_RELEASE"
           MODAL_RELEASE="${MODAL_RELEASE:-false}";     assert_bool MODAL_RELEASE   "$MODAL_RELEASE"
           RUNLOOP_RELEASE="${RUNLOOP_RELEASE:-false}"; assert_bool RUNLOOP_RELEASE "$RUNLOOP_RELEASE"
@@ -1224,6 +1236,7 @@ jobs:
           if [ "$ACP_RELEASE" = "true" ];     then dispatch deepagents-acp;      fi
           if [ "$CODE_RELEASE" = "true" ];    then dispatch deepagents-code;     fi
           if [ "$TALON_RELEASE" = "true" ];   then dispatch deepagents-talon;    fi
+          if [ "$AMBER_RELEASE" = "true" ];   then dispatch langchain-amber;     fi
           if [ "$DAYTONA_RELEASE" = "true" ]; then dispatch langchain-daytona;   fi
           if [ "$MODAL_RELEASE" = "true" ];   then dispatch langchain-modal;     fi
           if [ "$RUNLOOP_RELEASE" = "true" ]; then dispatch langchain-runloop;   fi

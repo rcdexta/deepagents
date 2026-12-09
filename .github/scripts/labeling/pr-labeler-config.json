@@ -88,6 +88,7 @@
     "package:talon": "Changes related to the Talon package.",
     "package:evals": "Changes related to the evaluation suite, benchmarks, and Harbor integration.",
     "package:examples": "Changes to example code or tutorials.",
+    "integration:amber": "Integration with the Amber sandbox service.",
     "integration:daytona": "Integration with the Daytona sandbox service.",
     "integration:modal": "Integration with the Modal sandbox service.",
     "integration:quickjs": "Integration with the QuickJS sandbox package.",
@@ -103,6 +104,7 @@
   "scopeToLabel": {
     "acp": "package:acp",
     "code": "package:dcode",
+    "amber": "integration:amber",
     "daytona": "integration:daytona",
     "deepagents": "package:deepagents",
     "deepagents-acp": "package:acp",
@@ -111,6 +113,7 @@
     "evals": "package:evals",
     "examples": "package:examples",
     "harbor": "package:evals",
+    "langchain-amber": "integration:amber",
     "langchain-daytona": "integration:daytona",
     "langchain-modal": "integration:modal",
     "langchain-quickjs": "integration:quickjs",
@@ -170,6 +173,11 @@
     {
       "label": "package:examples",
       "prefix": "examples/",
+      "skipExcludedFiles": true
+    },
+    {
+      "label": "integration:amber",
+      "prefix": "libs/partners/amber/",
       "skipExcludedFiles": true
     },
     {

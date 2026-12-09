@@ -52,6 +52,7 @@ CI_TEST_JOB: Final[dict[str, str]] = {
     "deepagents-code": "🧪 Test deepagents-code",
     "deepagents-talon": "🧪 Test deepagents-talon",
     "deepagents-acp": "🧪 Test acp",
+    "langchain-amber": "🧪 Test amber",
     "langchain-daytona": "🧪 Test daytona",
     "langchain-modal": "🧪 Test modal",
     "langchain-runloop": "🧪 Test runloop",

@@ -104,6 +104,7 @@ jobs:
       talon-src: ${{ steps.curated-apply.outputs.only != 'true' && steps.filter.outputs.talon-src == 'true' }}
       evals: ${{ steps.curated-apply.outputs.only != 'true' && steps.filter.outputs.evals == 'true' }}
       acp: ${{ steps.curated-apply.outputs.only != 'true' && steps.filter.outputs.acp == 'true' }}
+      amber: ${{ steps.curated-apply.outputs.only != 'true' && steps.filter.outputs.amber == 'true' }}
       daytona: ${{ steps.curated-apply.outputs.only != 'true' && steps.filter.outputs.daytona == 'true' }}
       modal: ${{ steps.curated-apply.outputs.only != 'true' && steps.filter.outputs.modal == 'true' }}
       runloop: ${{ steps.curated-apply.outputs.only != 'true' && steps.filter.outputs.runloop == 'true' }}
@@ -251,6 +252,13 @@ jobs:
               - '.github/workflows/_lint.yml'
               - '.github/workflows/_test.yml'
               - '.github/actions/**'
+            amber:
+              - 'libs/partners/amber/**'
+              - 'libs/deepagents/**'
+              - '.github/workflows/ci.yml'
+              - '.github/workflows/_lint.yml'
+              - '.github/workflows/_test.yml'
+              - '.github/actions/**'
             daytona:
               - 'libs/partners/daytona/**'
               - 'libs/deepagents/**'
@@ -350,6 +358,15 @@ jobs:
       working-directory: "libs/acp"
       python-version: "3.11"
 
+  lint-amber:
+    name: "🧹 Lint amber"
+    needs: changes
+    if: needs.changes.outputs.amber == 'true' || github.event_name == 'push'
+    uses: ./.github/workflows/_lint.yml
+    with:
+      working-directory: "libs/partners/amber"
+      python-version: "3.11"
+
   lint-daytona:
     name: "🧹 Lint daytona"
     needs: changes
@@ -445,6 +462,15 @@ jobs:
     uses: ./.github/workflows/_test.yml
     with:
       working-directory: "libs/acp"
+      python-versions: '["3.11", "3.12", "3.13", "3.14"]'
+
+  test-amber:
+    name: "🧪 Test amber"
+    needs: changes
+    if: needs.changes.outputs.amber == 'true' || github.event_name == 'push'
+    uses: ./.github/workflows/_test.yml
+    with:
+      working-directory: "libs/partners/amber"
       python-versions: '["3.11", "3.12", "3.13", "3.14"]'
 
   test-daytona:
@@ -764,6 +790,7 @@ jobs:
       - lint-talon
       - lint-evals
       - lint-acp
+      - lint-amber
       - lint-daytona
       - lint-modal
       - lint-runloop
@@ -774,6 +801,7 @@ jobs:
       - test-talon
       - test-evals
       - test-acp
+      - test-amber
       - test-daytona
       - test-modal
       - test-runloop
@@ -908,7 +936,7 @@ jobs:
           needs = json.loads(os.environ["NEEDS"])
           event = os.environ["EVENT_NAME"]
           selection = json.loads(os.environ["SELECTION"])
-          packages = "deepagents code talon evals acp daytona modal runloop vercel quickjs".split()
+          packages = "deepagents code talon evals acp amber daytona modal runloop vercel quickjs".split()
           talon_changed = selection.get("talon-src")
           if talon_changed not in {"true", "false"}:
               sys.exit(f"Invalid selection: talon-src={talon_changed!r}")

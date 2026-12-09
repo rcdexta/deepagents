@@ -51,6 +51,7 @@ PACKAGE_MAP = {
     "deepagents-code": "libs/code",
     "deepagents-talon": "libs/talon",
     "deepagents-evals": "libs/evals",
+    "langchain-amber": "libs/partners/amber",
     "langchain-daytona": "libs/partners/daytona",
     "langchain-modal": "libs/partners/modal",
     "langchain-quickjs": "libs/partners/quickjs",

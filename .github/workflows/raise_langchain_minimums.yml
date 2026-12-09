@@ -75,6 +75,7 @@ on:
           - "deepagents"
           - "deepagents-acp"
           - "deepagents-talon"
+          - "langchain-amber"
           - "langchain-daytona"
           - "langchain-modal"
           - "langchain-quickjs"

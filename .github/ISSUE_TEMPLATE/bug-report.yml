@@ -61,6 +61,7 @@ body:
         - label: talon
         - label: acp
         - label: evals
+        - label: amber
         - label: daytona
         - label: modal
         - label: quickjs

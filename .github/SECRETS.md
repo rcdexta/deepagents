@@ -140,6 +140,7 @@ The disabled step preserves package-scoped wiring so a future re-enablement has 
 | Release package | Credentials if re-enabled |
 | --- | --- |
 | `deepagents` | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `LANGSMITH_API_KEY` |
+| `langchain-amber` | `AMBER_API_KEY` |
 | `langchain-quickjs` | `ANTHROPIC_API_KEY` |
 | `langchain-daytona` | `DAYTONA_API_KEY` |
 | `langchain-modal` | `MODAL_TOKEN_ID`, `MODAL_TOKEN_SECRET` |

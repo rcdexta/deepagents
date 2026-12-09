@@ -34,6 +34,7 @@ on:
           - deepagents-code
           - deepagents-talon
           - deepagents-evals
+          - langchain-amber
           - langchain-daytona
           - langchain-modal
           - langchain-quickjs
@@ -155,6 +156,9 @@ jobs:
             deepagents-evals)
               echo "working-dir=libs/evals" >> $GITHUB_OUTPUT
               ;;
+            langchain-amber)
+              echo "working-dir=libs/partners/amber" >> $GITHUB_OUTPUT
+              ;;
             langchain-daytona)
               echo "working-dir=libs/partners/daytona" >> $GITHUB_OUTPUT
               ;;
@@ -172,7 +176,7 @@ jobs:
               ;;
             *)
               echo "Error: Unknown package '$PACKAGE'"
-              echo "Valid packages are: deepagents, deepagents-acp, deepagents-code, deepagents-talon, deepagents-evals, langchain-daytona, langchain-modal, langchain-quickjs, langchain-runloop, langchain-vercel-sandbox"
+              echo "Valid packages are: deepagents, deepagents-acp, deepagents-code, deepagents-talon, deepagents-evals, langchain-amber, langchain-daytona, langchain-modal, langchain-quickjs, langchain-runloop, langchain-vercel-sandbox"
               exit 1
               ;;
           esac
@@ -934,6 +938,7 @@ jobs:
         env:
           # The Code sandbox files are ignored below and its remaining integration
           # tests use a fake model, so Code receives no provider credentials here.
+          AMBER_API_KEY: ${{ needs.build.outputs.package == 'langchain-amber' && secrets.AMBER_API_KEY || '' }}
           ANTHROPIC_API_KEY: ${{ (needs.build.outputs.package == 'deepagents' || needs.build.outputs.package == 'langchain-quickjs') && secrets.ANTHROPIC_API_KEY || '' }}
           DAYTONA_API_KEY: ${{ needs.build.outputs.package == 'langchain-daytona' && secrets.DAYTONA_API_KEY || '' }}
           LANGSMITH_API_KEY: ${{ needs.build.outputs.package == 'deepagents' && secrets.LANGSMITH_API_KEY || '' }}

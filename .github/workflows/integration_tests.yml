@@ -18,6 +18,7 @@ on:
         options:
           - all
           - libs/deepagents
+          - libs/partners/amber
           - libs/partners/daytona
           - libs/partners/modal
           - libs/partners/runloop
@@ -37,6 +38,7 @@ env:
   UV_FROZEN: "true"
   DEFAULT_LIBS: >-
     ["libs/deepagents",
+    "libs/partners/amber",
     "libs/partners/daytona",
     "libs/partners/modal",
     "libs/partners/runloop"]
@@ -114,6 +116,7 @@ jobs:
       - name: "🚀 Run Integration Tests"
         working-directory: ${{ matrix.working-directory }}
         env:
+          AMBER_API_KEY: ${{ matrix.working-directory == 'libs/partners/amber' && secrets.AMBER_API_KEY || '' }}
           ANTHROPIC_API_KEY: ${{ (matrix.working-directory == 'libs/deepagents' || matrix.working-directory == 'libs/partners/quickjs') && secrets.ANTHROPIC_API_KEY || '' }}
           DAYTONA_API_KEY: ${{ (matrix.working-directory == 'libs/partners/daytona' || matrix.working-directory == 'libs/code') && secrets.DAYTONA_API_KEY || '' }}
           LANGSMITH_API_KEY: ${{ (matrix.working-directory == 'libs/deepagents' || matrix.working-directory == 'libs/code') && secrets.LANGSMITH_API_KEY || '' }}

@@ -43,6 +43,7 @@ Rules that are easy to get wrong:
 | `package:talon` | `talon`, `deepagents-talon` | `libs/talon/` |
 | `package:evals` | `evals`, `harbor` | `libs/evals/`, `libs/harbor/` |
 | `package:examples` | `examples` | `examples/` |
+| `integration:amber` | `amber`, `langchain-amber` | `libs/partners/amber/` |
 | `integration:daytona` | `daytona`, `langchain-daytona` | `libs/partners/daytona/` |
 | `integration:modal` | `modal`, `langchain-modal` | `libs/partners/modal/` |
 | `integration:quickjs` | `quickjs`, `langchain-quickjs` | `libs/partners/quickjs/` |

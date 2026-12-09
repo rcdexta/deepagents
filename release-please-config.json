@@ -121,6 +121,22 @@
         "libs/talon/uv.lock"
       ]
     },
+    "libs/partners/amber": {
+      "release-type": "python",
+      "package-name": "langchain-amber",
+      "component": "langchain-amber",
+      "bump-minor-pre-major": true,
+      "bump-patch-for-minor-pre-major": true,
+      "extra-files": [
+        "pyproject.toml",
+        "langchain_amber/_version.py"
+      ],
+      "changelog-path": "CHANGELOG.md",
+      "exclude-paths": [
+        "libs/partners/amber/tests",
+        "libs/partners/amber/uv.lock"
+      ]
+    },
     "libs/partners/daytona": {
       "release-type": "python",
       "package-name": "langchain-daytona",

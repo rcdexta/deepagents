@@ -140,6 +140,7 @@ jobs:
               "dcode": "package:dcode",
               "talon": "package:talon",
               "evals": "package:evals",
+              "amber": "integration:amber",
               "daytona": "integration:daytona",
               "modal": "integration:modal",
               "quickjs": "integration:quickjs",

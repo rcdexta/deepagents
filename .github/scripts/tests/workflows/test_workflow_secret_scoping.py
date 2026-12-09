@@ -17,6 +17,7 @@ APP_TOKEN_WORKFLOWS = (
     "tag-external-issues.yml",
 )
 INTEGRATION_ENV = {
+    "AMBER_API_KEY": "${{ matrix.working-directory == 'libs/partners/amber' && secrets.AMBER_API_KEY || '' }}",
     "ANTHROPIC_API_KEY": "${{ (matrix.working-directory == 'libs/deepagents' || matrix.working-directory == 'libs/partners/quickjs') && secrets.ANTHROPIC_API_KEY || '' }}",
     "DAYTONA_API_KEY": "${{ (matrix.working-directory == 'libs/partners/daytona' || matrix.working-directory == 'libs/code') && secrets.DAYTONA_API_KEY || '' }}",
     "LANGSMITH_API_KEY": "${{ (matrix.working-directory == 'libs/deepagents' || matrix.working-directory == 'libs/code') && secrets.LANGSMITH_API_KEY || '' }}",
@@ -26,6 +27,7 @@ INTEGRATION_ENV = {
     "RUNLOOP_API_KEY": "${{ (matrix.working-directory == 'libs/partners/runloop' || matrix.working-directory == 'libs/code') && secrets.RUNLOOP_API_KEY || '' }}",
 }
 RELEASE_INTEGRATION_ENV = {
+    "AMBER_API_KEY": "${{ needs.build.outputs.package == 'langchain-amber' && secrets.AMBER_API_KEY || '' }}",
     "ANTHROPIC_API_KEY": "${{ (needs.build.outputs.package == 'deepagents' || needs.build.outputs.package == 'langchain-quickjs') && secrets.ANTHROPIC_API_KEY || '' }}",
     "DAYTONA_API_KEY": "${{ needs.build.outputs.package == 'langchain-daytona' && secrets.DAYTONA_API_KEY || '' }}",
     "LANGSMITH_API_KEY": "${{ needs.build.outputs.package == 'deepagents' && secrets.LANGSMITH_API_KEY || '' }}",

@@ -49,6 +49,7 @@ PROJECT_READMES = frozenset(
         "libs/code/README.md",
         "libs/deepagents/README.md",
         "libs/evals/README.md",
+        "libs/partners/amber/README.md",
         "libs/partners/daytona/README.md",
         "libs/partners/modal/README.md",
         "libs/partners/quickjs/README.md",
